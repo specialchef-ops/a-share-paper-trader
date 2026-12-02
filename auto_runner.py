@@ -10,6 +10,10 @@ Cloud Auto-Runner for A-Share Paper Trader (GitHub Actions + GitHub Pages)
 import argparse
 import html
 import json
+import os
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from pathlib import Path
 
 import paper_trader as pt
@@ -244,11 +248,104 @@ def render_static_dashboard(snap, logs):
     return DOCS_DIR / "index.html"
 
 
+def send_daily_email(snap, summary_text, dashboard_url="https://specialchef-ops.github.io/a-share-paper-trader/"):
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+    mail_to = os.environ.get("MAIL_TO", "").strip() or smtp_user
+    smtp_host = os.environ.get("SMTP_HOST", "").strip() or "smtp.gmail.com"
+    smtp_port = int(os.environ.get("SMTP_PORT", "465") or "465")
+
+    if not smtp_user or not smtp_pass or not mail_to:
+        print("[EMAIL] 未配置 SMTP_USER / SMTP_PASS，跳过邮件发送。", flush=True)
+        return False
+
+    date_str = snap["updated_at"][:10]
+    day_s = fmt_sign(snap["day_pnl"])
+    tot_s = fmt_sign(snap["total_ret_pct"], "%")
+    subject = f"[A股模拟实盘] {date_str} 当日 {day_s}元 | 累计 {tot_s} (总资产 ¥{snap['total_equity']:,.2f})"
+
+    pos_rows = ""
+    for p in snap["positions"]:
+        c_pnl = "#d93025" if p["pnl"] > 0 else ("#188038" if p["pnl"] < 0 else "#555")
+        pos_rows += (
+            f"<tr>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #eee'><code>{html.escape(p['code'])}</code> <b>{html.escape(p['name'])}</b></td>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #eee;text-align:right'>{p['shares']}</td>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #eee;text-align:right'>{p['avg_cost']:.2f}</td>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #eee;text-align:right'><b>{p['price']:.2f}</b></td>"
+            f"<td style='padding:6px 8px;border-bottom:1px solid #eee;text-align:right;color:{c_pnl}'><b>{fmt_sign(p['pnl'])} ({fmt_sign(p['pnl_pct'], '%')})</b></td>"
+            f"</tr>"
+        )
+    if not pos_rows:
+        pos_rows = "<tr><td colspan='5' style='padding:10px;text-align:center;color:#888'>当前空仓</td></tr>"
+
+    today_trades = [t for t in (snap.get("trades") or []) if t["time"].startswith(date_str)]
+    tr_html = ""
+    if today_trades:
+        items = "".join(
+            f"<li>[{html.escape(t['time'][11:])}] <b>{'买入' if t['side']=='BUY' else '卖出'}</b> "
+            f"{html.escape(t['name'])}({html.escape(t['code'])}) {t['shares']}股 @ ¥{t['price']:.2f} "
+            f"（{html.escape(t.get('note',''))}）</li>"
+            for t in today_trades
+        )
+        tr_html = f"<h3 style='margin:16px 0 8px;font-size:14px'>今日成交流水</h3><ul style='margin:0;padding-left:18px;font-size:13px;line-height:1.6'>{items}</ul>"
+
+    c_day = "#d93025" if snap["day_pnl"] >= 0 else "#188038"
+    c_tot = "#d93025" if snap["total_pnl"] >= 0 else "#188038"
+    body_html = f"""
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;max-width:640px;margin:0 auto;color:#222;line-height:1.6">
+      <h2 style="margin:0 0 12px;border-bottom:2px solid #2563eb;padding-bottom:8px;font-size:18px">A股量化模拟实盘 · 每日收益日报 ({date_str})</h2>
+      <table style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:8px;margin-bottom:14px">
+        <tr>
+          <td style="padding:10px 12px"><div style="font-size:11px;color:#64748b">总资产</div><div style="font-size:18px;font-weight:700">¥{snap['total_equity']:,.2f}</div></td>
+          <td style="padding:10px 12px"><div style="font-size:11px;color:#64748b">当日盈亏</div><div style="font-size:18px;font-weight:700;color:{c_day}">{day_s}</div></td>
+          <td style="padding:10px 12px"><div style="font-size:11px;color:#64748b">累计收益</div><div style="font-size:18px;font-weight:700;color:{c_tot}">{fmt_sign(snap['total_pnl'])} ({tot_s})</div></td>
+          <td style="padding:10px 12px"><div style="font-size:11px;color:#64748b">仓位 / 现金</div><div style="font-size:14px;font-weight:700">{snap['pos_ratio']:.1f}% / ¥{snap['cash']:,.0f}</div></td>
+        </tr>
+      </table>
+      <p style="font-size:13px;background:#eff6ff;padding:8px 12px;border-radius:6px;margin:0 0 14px"><b>今日运行摘要：</b>{html.escape(summary_text)}</p>
+      <h3 style="margin:12px 0 8px;font-size:14px">当前持仓明细</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f1f5f9;color:#475569">
+          <th style="padding:6px 8px;text-align:left">标的</th>
+          <th style="padding:6px 8px;text-align:right">股数</th>
+          <th style="padding:6px 8px;text-align:right">成本价</th>
+          <th style="padding:6px 8px;text-align:right">现价</th>
+          <th style="padding:6px 8px;text-align:right">浮动盈亏</th>
+        </tr></thead>
+        <tbody>{pos_rows}</tbody>
+      </table>
+      {tr_html}
+      <p style="margin:18px 0 8px"><a href="{dashboard_url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600">打开在线实时看板 →</a></p>
+      <p style="font-size:11px;color:#94a3b8;margin-top:14px">由 GitHub Actions (策略B · 主线趋势中军3日轮动) 自动发送，仅供量化研究参考。</p>
+    </div>"""
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = smtp_user
+    msg["To"] = mail_to
+    msg.attach(MIMEText(f"A股模拟实盘日报 {date_str}\n总资产: ¥{snap['total_equity']:,.2f}\n当日盈亏: {day_s}\n累计收益: {tot_s}\n摘要: {summary_text}\n看板: {dashboard_url}", "plain", "utf-8"))
+    msg.attach(MIMEText(body_html, "html", "utf-8"))
+
+    if smtp_port == 465:
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as srv:
+            srv.login(smtp_user, smtp_pass)
+            srv.sendmail(smtp_user, [mail_to], msg.as_string())
+    else:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as srv:
+            srv.starttls()
+            srv.login(smtp_user, smtp_pass)
+            srv.sendmail(smtp_user, [mail_to], msg.as_string())
+    print(f"[EMAIL] 已发送每日收益邮件至 {mail_to}", flush=True)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["rebalance", "mark_to_market", "reset"], default="rebalance")
     parser.add_argument("--capital", type=float, default=100000.0)
     parser.add_argument("--force", action="store_true", help="Run even if today is not a trading day")
+    parser.add_argument("--send-email", action="store_true", help="Send daily PnL email via SMTP")
     args = parser.parse_args()
 
     acc = pt.PaperAccount()
@@ -278,12 +375,16 @@ def main():
         logs = append_run_log({"time": snap["updated_at"], "mode": "rebalance", "summary": summary})
         out = render_static_dashboard(snap, logs)
         print(f"[3/3] 调仓完成！总资产 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')})\n      动作: {summary}\n      看板: {out}", flush=True)
+        if args.send_email:
+            send_daily_email(snap, summary)
     else:
         snap = acc.get_snapshot()
         summary = f"收盘更新净值 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')}，当日 {fmt_sign(snap['day_pnl'])})"
         logs = append_run_log({"time": snap["updated_at"], "mode": "mark_to_market", "summary": summary})
         out = render_static_dashboard(snap, logs)
         print(f"[MARK] {summary}\n       看板: {out}", flush=True)
+        if args.send_email:
+            send_daily_email(snap, summary)
 
 
 if __name__ == "__main__":
