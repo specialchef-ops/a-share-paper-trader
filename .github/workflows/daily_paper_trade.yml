@@ -1,0 +1,77 @@
+name: A-Share Auto Paper Trading (Strategy B)
+
+on:
+  schedule:
+    # 周一至周五 北京时间 14:52 (UTC 06:52) 尾盘自动扫描并按策略 B 调仓
+    - cron: "52 6 * * 1-5"
+    # 周一至周五 北京时间 15:10 (UTC 07:10) 收盘后记录最终净值与静态看板
+    - cron: "10 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式 (rebalance=策略B调仓, mark_to_market=仅更新净值, reset=重置资金)"
+        required: true
+        default: "rebalance"
+        type: choice
+        options:
+          - rebalance
+          - mark_to_market
+          - reset
+      capital:
+        description: "仅在 mode=reset 时生效：初始资金（元）"
+        required: false
+        default: "100000"
+      force:
+        description: "是否忽略交易日检查强制运行（测试用）"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  run-paper-trader:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run A-Share Paper Trader
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            HOUR_UTC=$(date -u +%H)
+            if [ "$HOUR_UTC" = "06" ]; then
+              MODE="rebalance"
+            else
+              MODE="mark_to_market"
+            fi
+          fi
+          FORCE_FLAG=""
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          CAPITAL="${{ github.event.inputs.capital || '100000' }}"
+          echo "Running mode=$MODE capital=$CAPITAL force=$FORCE_FLAG"
+          python auto_runner.py --mode "$MODE" --capital "$CAPITAL" $FORCE_FLAG
+
+      - name: Commit & Push updated portfolio and dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(paper-trade): auto update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
