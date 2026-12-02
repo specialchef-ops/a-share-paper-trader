@@ -1,14 +1,115 @@
 {
   "initial_capital": 100000.0,
-  "cash": 100000.0,
+  "cash": 50533.51,
   "created_at": "2026-12-03 03:31:24",
-  "positions": {},
-  "trades": [],
+  "positions": {
+    "sh600206": {
+      "symbol": "sh600206",
+      "code": "600206",
+      "name": "有研新材",
+      "shares": 400,
+      "avg_cost": 44.953,
+      "entry_date": "2026-12-03",
+      "high_price": 44.94,
+      "lots": [
+        {
+          "date": "2026-12-03",
+          "shares": 400
+        }
+      ]
+    },
+    "sh603236": {
+      "symbol": "sh603236",
+      "code": "603236",
+      "name": "移远通信",
+      "shares": 200,
+      "avg_cost": 91.3559,
+      "entry_date": "2026-12-03",
+      "high_price": 91.33,
+      "lots": [
+        {
+          "date": "2026-12-03",
+          "shares": 200
+        }
+      ]
+    },
+    "sh688981": {
+      "symbol": "sh688981",
+      "code": "688981",
+      "name": "中芯国际",
+      "shares": 100,
+      "avg_cost": 132.1413,
+      "entry_date": "2026-12-03",
+      "high_price": 132.09,
+      "lots": [
+        {
+          "date": "2026-12-03",
+          "shares": 100
+        }
+      ]
+    }
+  },
+  "trades": [
+    {
+      "time": "2026-12-03 03:51:04",
+      "side": "BUY",
+      "symbol": "sh600206",
+      "code": "600206",
+      "name": "有研新材",
+      "shares": 400,
+      "price": 44.94,
+      "amount": 17976.0,
+      "fee": 5.18,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.18
+      },
+      "realized_pnl": null,
+      "note": "策略B自动买入(Score=0.5395)"
+    },
+    {
+      "time": "2026-12-03 03:51:06",
+      "side": "BUY",
+      "symbol": "sh603236",
+      "code": "603236",
+      "name": "移远通信",
+      "shares": 200,
+      "price": 91.33,
+      "amount": 18266.0,
+      "fee": 5.18,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.18
+      },
+      "realized_pnl": null,
+      "note": "策略B自动买入(Score=0.505)"
+    },
+    {
+      "time": "2026-12-03 03:51:08",
+      "side": "BUY",
+      "symbol": "sh688981",
+      "code": "688981",
+      "name": "中芯国际",
+      "shares": 100,
+      "price": 132.09,
+      "amount": 13209.0,
+      "fee": 5.13,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.13
+      },
+      "realized_pnl": null,
+      "note": "策略B自动买入(Score=0.4885)"
+    }
+  ],
   "equity_history": [
     {
       "date": "2026-12-03",
-      "nav": 100000.0,
-      "ret_pct": 0.0
+      "nav": 99978.51,
+      "ret_pct": -0.02
     }
   ]
 }
