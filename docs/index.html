@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A股量化模拟实盘 · 云端全自动托管看板</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#121826; --border:#243047; --text:#e6edf3; --muted:#8b9bb4; --up:#ff5a5f; --dn:#2bd576; --accent:#3b82f6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:13px; line-height:1.5; }
+  .wrap { max-width:1360px; margin:0 auto; padding:18px 20px 44px; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+  h1 { font-size:19px; font-weight:700; }
+  .badge { font-size:11px; padding:2px 9px; border-radius:999px; background:rgba(59,130,246,0.16); color:#7db4ff; border:1px solid rgba(59,130,246,0.35); margin-left:8px; }
+  .indices { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .idx b { color:var(--text); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .kpi .lbl { font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .kpi .val { font-size:21px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .kpi .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .up { color:var(--up); } .dn { color:var(--dn); } .muted { color:var(--muted); } .sub { font-size:11px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:16px; }
+  .card-hd { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid rgba(36,48,71,0.7); }
+  .card-hd h2 { font-size:14px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px; text-align:right; border-bottom:1px solid rgba(36,48,71,0.55); font-size:12px; }
+  th { color:var(--muted); font-size:11px; font-weight:600; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  .chart { width:100%; height:160px; background:#0d1320; border:1px solid var(--border); border-radius:8px; padding:8px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .pill.green { background:rgba(43,213,118,0.16); color:#5ce697; border:1px solid rgba(43,213,118,0.4); }
+  .pill.red { background:rgba(255,90,95,0.16); color:#ff8084; border:1px solid rgba(255,90,95,0.4); }
+  .empty { text-align:center; color:var(--muted); padding:18px 0; }
+  ul.logs { list-style:none; font-size:12px; display:flex; flex-direction:column; gap:6px; }
+  footer { margin-top:20px; font-size:11px; color:var(--muted); text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>A股量化模拟实盘 · 云端全自动托管<span class="badge">GitHub Actions 自动运行</span></h1></div>
+    <div class="indices"><span class="idx"><b>上证指数</b> 3667.76 <span class="up">+0.40%</span></span><span class="idx"><b>沪深300</b> 4076.09 <span class="dn">-0.15%</span></span><span class="idx"><b>中证500</b> 6572.84 <span class="up">+1.18%</span></span></div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lbl">总资产 (CNY)</div><div class="val">¥100,000.00</div><div class="sub">初始本金 ¥100,000.00</div></div>
+    <div class="kpi"><div class="lbl">累计盈亏 / 收益率</div><div class="val ">0.00</div><div class="sub">收益率 0.00%</div></div>
+    <div class="kpi"><div class="lbl">当日浮动盈亏</div><div class="val ">0.00</div><div class="sub">更新时间 2026-12-03 03:39:15</div></div>
+    <div class="kpi"><div class="lbl">可用现金 / 持仓市值</div><div class="val">¥100,000.00</div><div class="sub">持仓市值 ¥0.00（仓位 0.0%）</div></div>
+  </section>
+
+  <div class="card">
+    <div class="card-hd"><h2>当前持仓明细（严格遵循 T+1 / 100股一手 / 真实税费）</h2><span class="muted">策略B：最多5只等权 · -5%硬止损 · +5%后回撤3.5%移动止盈</span></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>代码</th><th>名称</th><th>持仓/可卖</th><th>成本价</th><th>现价</th><th>今日</th><th>市值</th><th>浮动盈亏</th><th>风控参考</th></tr></thead>
+      <tbody><tr><td colspan="9" class="empty">当前空仓（等待交易日定时策略B信号建仓）</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h2>账户净值走势</h2><span class="muted">自动按交易日记录</span></div>
+    <div class="chart"><svg viewBox="0 0 760 150" width="100%" height="100%" preserveAspectRatio="none"><polyline fill="none" stroke="#ff5a5f" stroke-width="2.4" points="380.0,75.0" /><circle cx="380.0" cy="75.0" r="3" fill="#ff5a5f" /></svg></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h2>策略 B 最新主线趋势中军候选池</h2><span class="pill green">绿灯（允许开仓）</span></div>
+    <div class="muted" style="font-size:12px;margin-bottom:8px">最近扫描：2026-12-03 03:32:44 | 中证500：6572.84 (MA20: 6371.22 / 5日: +11.59%)</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>代码</th><th>名称</th><th>现价</th><th>今日</th><th>20日涨幅</th><th>涨跌量比</th><th>综合得分</th><th>-5%止损位</th></tr></thead>
+      <tbody><tr><td><code>600206</code></td><td><b>有研新材</b></td><td>44.93</td><td class='dn'>-0.69%</td><td class='up'>+28.7%</td><td>1.22</td><td>0.539</td><td>42.68</td></tr><tr><td><code>603236</code></td><td><b>移远通信</b></td><td>91.32</td><td class='dn'>-3.37%</td><td class='up'>+23.4%</td><td>1.33</td><td>0.505</td><td>86.75</td></tr><tr><td><code>688256</code></td><td><b>寒武纪</b></td><td>1090.00</td><td class='up'>+2.14%</td><td class='up'>+28.6%</td><td>1.27</td><td>0.494</td><td>1035.5</td></tr><tr><td><code>688981</code></td><td><b>中芯国际</b></td><td>132.09</td><td class='up'>+0.83%</td><td class='up'>+18.7%</td><td>1.4</td><td>0.488</td><td>125.49</td></tr><tr><td><code>603893</code></td><td><b>瑞芯微</b></td><td>233.00</td><td class='up'>+0.83%</td><td class='up'>+17.7%</td><td>1.26</td><td>0.355</td><td>221.35</td></tr><tr><td><code>688012</code></td><td><b>中微公司</b></td><td>279.88</td><td class='up'>+1.43%</td><td class='up'>+16.6%</td><td>1.31</td><td>0.350</td><td>265.89</td></tr><tr><td><code>688836</code></td><td><b>宇树科技-W</b></td><td>761.38</td><td class='up'>+2.10%</td><td class='up'>+16.8%</td><td>1.44</td><td>0.262</td><td>723.31</td></tr><tr><td><code>603228</code></td><td><b>景旺电子</b></td><td>69.19</td><td class='up'>+2.78%</td><td class='up'>+12.4%</td><td>1.21</td><td>0.227</td><td>65.73</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h2>历史成交流水（最近50笔）</h2><span class="muted">自动扣除万2.5佣金(最低5元) + 卖出万5印花税 + 过户费</span></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>时间</th><th>方向</th><th>标的</th><th>股数</th><th>成交价</th><th>成交额</th><th>费用</th><th>已实现盈亏</th><th>备注</th></tr></thead>
+      <tbody><tr><td colspan="9" class="empty">暂无历史成交</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h2>云端自动运行日志</h2><span class="muted">每个交易日 14:52 自动调仓 · 15:10 收盘记账</span></div>
+    <ul class="logs"><li><span class='muted'>2026-12-03 03:39:15</span> · <b>mark_to_market</b> · 收盘更新净值 ¥100,000.00 (0.00%，当日 0.00)</li></ul>
+  </div>
+
+  <footer>风险提示：本页面为 A 股量化模拟盘自动运行结果，仅供策略研究与跟踪参考，不构成任何投资建议。</footer>
+</div>
+</body>
+</html>
