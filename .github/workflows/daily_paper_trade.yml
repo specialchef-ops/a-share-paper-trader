@@ -2,18 +2,21 @@ name: A-Share Auto Paper Trading (Strategy B)
 
 on:
   schedule:
-    # 周一至周五 北京时间 14:52 (UTC 06:52) 尾盘自动扫描并按策略 B 调仓
+    # 周一至周五 北京时间 09:35 (UTC 01:35) 早盘风控止损/移动止盈巡检（只卖不买）
+    - cron: "35 1 * * 1-5"
+    # 周一至周五 北京时间 14:52 (UTC 06:52) 尾盘自动扫描并按 6-Agent 投委会建仓调仓
     - cron: "52 6 * * 1-5"
     # 周一至周五 北京时间 15:10 (UTC 07:10) 收盘后记录最终净值并发送每日收益邮件
     - cron: "10 7 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式 (rebalance=策略B调仓, mark_to_market=仅更新净值, reset=重置资金)"
+        description: "运行模式 (morning_risk=早盘止损, rebalance=尾盘调仓, mark_to_market=收盘记账, reset=重置资金)"
         required: true
         default: "mark_to_market"
         type: choice
         options:
+          - morning_risk
           - rebalance
           - mark_to_market
           - reset
@@ -65,7 +68,9 @@ jobs:
           SEND_MAIL_FLAG=""
           if [ -z "$MODE" ]; then
             HOUR_UTC=$(date -u +%H)
-            if [ "$HOUR_UTC" = "06" ]; then
+            if [ "$HOUR_UTC" = "01" ] || [ "$HOUR_UTC" = "02" ]; then
+              MODE="morning_risk"
+            elif [ "$HOUR_UTC" = "06" ]; then
               MODE="rebalance"
             else
               MODE="mark_to_market"
