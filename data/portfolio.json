@@ -10,7 +10,7 @@
       "shares": 400,
       "avg_cost": 44.953,
       "entry_date": "2026-12-03",
-      "high_price": 44.94,
+      "high_price": 45.09,
       "lots": [
         {
           "date": "2026-12-03",
@@ -108,8 +108,8 @@
   "equity_history": [
     {
       "date": "2026-12-03",
-      "nav": 99978.51,
-      "ret_pct": -0.02
+      "nav": 98925.51,
+      "ret_pct": -1.07
     }
   ]
 }
