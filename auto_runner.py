@@ -17,12 +17,14 @@ from email.mime.text import MIMEText
 from pathlib import Path
 
 import paper_trader as pt
+import sector_rotation as sr
 import trading_agents as ta
 
 APP_DIR = Path(__file__).resolve().parent
 DOCS_DIR = APP_DIR / "docs"
 LOG_PATH = pt.DATA_DIR / "run_logs.json"
 COMMITTEE_PATH = pt.DATA_DIR / "committee_report.json"
+SECTOR_PATH = pt.DATA_DIR / "sector_radar.json"
 
 
 def is_trading_day_today():
@@ -100,7 +102,72 @@ def render_committee_html(committee):
     return "".join(cards)
 
 
-def render_static_dashboard(snap, logs, committee=None):
+def render_sector_radar_html(sector_radar):
+    if not sector_radar or not sector_radar.get("all_sectors"):
+        return '<div class="empty">暂无板块雷达数据</div>'
+    wf = sector_radar.get("weak_focus") or []
+    banner = ""
+    if wf:
+        cards = []
+        for x in wf:
+            is_hi = x["focus_level"] == "HIGH"
+            bd = "#f59e0b" if is_hi else "#64748b"
+            bg = "rgba(245,158,11,0.12)" if is_hi else "rgba(100,116,139,0.12)"
+            tag = "⭐ 重点潜伏·拐点已现" if is_hi else "👀 弱势多日·筑底观察"
+            sigs = " · ".join(x.get("turnaround_signals") or ["等待止跌信号"])
+            cards.append(
+                f"<div style='background:{bg};border:1px solid {bd}66;border-radius:8px;padding:10px 12px'>"
+                f"  <div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:4px'>"
+                f"    <div><b>{html.escape(x['sector'])}</b> <code class='muted'>{html.escape(x['code'])}</code></div>"
+                f"    <span style='font-size:11px;font-weight:700;color:{bd}'>{tag}</span>"
+                f"  </div>"
+                f"  <div style='font-size:11px;color:#cbd5e1;margin-bottom:3px'>"
+                f"    今日 <b class='{cls_sign(x['chg_pct'])}'>{fmt_sign(x['chg_pct'], '%')}</b> | "
+                f"    20日 <b class='{cls_sign(x['r20_pct'])}'>{fmt_sign(x['r20_pct'], '%')}</b> | "
+                f"    60日 <b class='{cls_sign(x['r60_pct'])}'>{fmt_sign(x['r60_pct'], '%')}</b> | "
+                f"    近10日弱势 <b>{x['weak_days_10']}天</b> | RSI6={x['rsi6']}"
+                f"  </div>"
+                f"  <div style='font-size:11px;color:#fbbf24'>拐点特征：{html.escape(sigs)}</div>"
+                f"</div>"
+            )
+        banner = (
+            "<div style='margin-bottom:12px'>"
+            "  <div style='font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:6px'>⭐ 弱势多日板块重点关注雷达（高低切潜伏池）</div>"
+            "  <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px'>" + "".join(cards) + "</div>"
+            "</div>"
+        )
+
+    rows = []
+    for r in sector_radar["all_sectors"]:
+        lvl = r["focus_level"]
+        badge_style = {
+            "HIGH": "background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b66",
+            "WATCH": "background:rgba(148,163,184,0.16);color:#cbd5e1;border:1px solid #64748b66",
+            "STRONG": "background:rgba(255,90,95,0.18);color:#ff8084;border:1px solid #ff5a5f66",
+            "DEFENSE": "background:rgba(43,213,118,0.16);color:#5ce697;border:1px solid #2bd57666",
+        }.get(lvl, "background:rgba(148,163,184,0.1);color:#94a3b8")
+        rows.append(
+            f"<tr>"
+            f"<td><b>{html.escape(r['sector'])}</b> <code class='muted'>{html.escape(r['code'])}</code></td>"
+            f"<td><span class='pill' style='{badge_style}'>{html.escape(r['regime'])}</span></td>"
+            f"<td class='{cls_sign(r['chg_pct'])}'>{fmt_sign(r['chg_pct'], '%')}</td>"
+            f"<td class='{cls_sign(r['r5_pct'])}'>{fmt_sign(r['r5_pct'], '%')}</td>"
+            f"<td class='{cls_sign(r['r20_pct'])}'>{fmt_sign(r['r20_pct'], '%')}</td>"
+            f"<td class='{cls_sign(r['r60_pct'])}'>{fmt_sign(r['r60_pct'], '%')}</td>"
+            f"<td>{r['weak_days_10']}/10天</td>"
+            f"<td>{r['vol_shrink']:.2f}</td>"
+            f"<td class='muted' style='text-align:left'>{html.escape(r['action_hint'])}</td>"
+            f"</tr>"
+        )
+    table = (
+        "<div style='overflow-x:auto'><table>"
+        "<thead><tr><th>板块 / ETF</th><th>状态</th><th>今日</th><th>5日</th><th>20日</th><th>60日</th><th>弱势天数</th><th>缩量比</th><th style='text-align:left'>策略执行建议</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
+    return banner + table
+
+
+def render_static_dashboard(snap, logs, committee=None, sector_radar=None):
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     hist = snap.get("equity_history") or []
     # Build SVG equity curve
@@ -269,6 +336,14 @@ def render_static_dashboard(snap, logs, committee=None):
 
   <div class="card">
     <div class="card-hd">
+      <h2>板块强弱矩阵 & 弱势多日重点关注雷达（单板块持仓上限 ≤ 2 只）</h2>
+      <span class="muted">基准中证500：5日 {fmt_sign((sector_radar or {}).get('csi500_r5_pct', 0), '%')} / 20日 {fmt_sign((sector_radar or {}).get('csi500_r20_pct', 0), '%')}</span>
+    </div>
+    {render_sector_radar_html(sector_radar)}
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
       <h2>AI 投委会 · 多智能体辩论大厅（TradingAgents × AI Hedge Fund）</h2>
       <span class="muted">{html.escape((committee or {}).get('engine', '6-Agent Quant Committee'))} · {html.escape((committee or {}).get('generated_at', '--'))}</span>
     </div>
@@ -305,7 +380,7 @@ def render_static_dashboard(snap, logs, committee=None):
     return DOCS_DIR / "index.html"
 
 
-def send_daily_email(snap, summary_text, committee=None, dashboard_url="https://specialchef-ops.github.io/a-share-paper-trader/"):
+def send_daily_email(snap, summary_text, committee=None, sector_radar=None, dashboard_url="https://specialchef-ops.github.io/a-share-paper-trader/"):
     smtp_user = os.environ.get("SMTP_USER", "").strip()
     smtp_pass = os.environ.get("SMTP_PASS", "").strip()
     mail_to = os.environ.get("MAIL_TO", "").strip() or smtp_user
@@ -347,6 +422,17 @@ def send_daily_email(snap, summary_text, committee=None, dashboard_url="https://
         )
         tr_html = f"<h3 style='margin:16px 0 8px;font-size:14px'>今日成交流水</h3><ul style='margin:0;padding-left:18px;font-size:13px;line-height:1.6'>{items}</ul>"
 
+    sec_html = ""
+    wf_list = (sector_radar or {}).get("weak_focus") or []
+    if wf_list:
+        wf_items = "".join(
+            f"<li><b>{html.escape(x['sector'])}({html.escape(x['code'])})</b> [{html.escape(x['regime'])}]："
+            f"今日 {fmt_sign(x['chg_pct'], '%')} / 20日 {fmt_sign(x['r20_pct'], '%')} / 60日 {fmt_sign(x['r60_pct'], '%')}，"
+            f"近10日弱势 {x['weak_days_10']}天 — {html.escape('·'.join(x.get('turnaround_signals') or ['筑底观察']))}</li>"
+            for x in wf_list[:5]
+        )
+        sec_html = f"<h3 style='margin:16px 0 8px;font-size:14px;color:#b45309'>⭐ 弱势多日板块重点关注雷达（高低切潜伏）</h3><ul style='margin:0;padding-left:18px;font-size:12.5px;line-height:1.65'>{wf_items}</ul>"
+
     cm_html = ""
     if committee and committee.get("decisions"):
         cm_items = "".join(
@@ -381,6 +467,7 @@ def send_daily_email(snap, summary_text, committee=None, dashboard_url="https://
         </tr></thead>
         <tbody>{pos_rows}</tbody>
       </table>
+      {sec_html}
       {cm_html}
       {tr_html}
       <p style="margin:18px 0 8px"><a href="{dashboard_url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600">打开在线多智能体辩论看板 →</a></p>
@@ -407,8 +494,8 @@ def send_daily_email(snap, summary_text, committee=None, dashboard_url="https://
     return True
 
 
-def execute_committee_rebalance(acc, committee, max_slots=5):
-    """Execute trades strictly governed by the 6-Agent AI Investment Committee decisions."""
+def execute_committee_rebalance(acc, committee, sector_radar=None, max_slots=5, max_per_sector=2):
+    """Execute trades governed by 6-Agent AI Committee + Sector Concentration Guard (<=2/sector) + Weak-Sector Turnaround Slot."""
     actions = []
     snap = acc.get_snapshot()
     pos_map = {p["symbol"]: p for p in snap["positions"]}
@@ -424,18 +511,47 @@ def execute_committee_rebalance(acc, committee, max_slots=5):
                 except Exception as e:
                     actions.append(f"卖出失败 {d['name']}: {e}")
 
-    # 2. Process STRONG_BUY / BUY verdicts into free slots
+    # 2. Count current sector exposure
     snap = acc.get_snapshot()
     held_syms = {p["symbol"] for p in snap["positions"]}
+    sector_counts = {}
+    for p in snap["positions"]:
+        sec = sr.classify_stock_sector(p["name"], p["symbol"])
+        sector_counts[sec] = sector_counts.get(sec, 0) + 1
+
     free_slots = max_slots - len(held_syms)
     target_slot_amt = snap["total_equity"] / max_slots
 
+    # 2a. Reserve 1 slot for Weak-for-Days Turnaround Sector ETF if a HIGH-confidence turnaround exists
+    wf_high = [x for x in ((sector_radar or {}).get("weak_focus") or []) if x["focus_level"] == "HIGH"]
+    if free_slots > 0 and wf_high and committee.get("regime", {}).get("market_ok", True):
+        pick_sec = wf_high[0]
+        etf_sym = pick_sec["symbol"]
+        if etf_sym not in held_syms and sector_counts.get(pick_sec["sector"], 0) == 0:
+            snap_now = acc.get_snapshot()
+            budget = min(snap_now["cash"] * 0.995, target_slot_amt)
+            lots = int(budget // (pick_sec["price"] * 100.0))
+            if lots > 0:
+                try:
+                    tr = acc.buy(etf_sym, lots * 100, note=f"弱势多日板块拐点潜伏({pick_sec['sector']})")
+                    actions.append(f"潜伏买入 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [弱势多日拐点]")
+                    held_syms.add(etf_sym)
+                    sector_counts[pick_sec["sector"]] = sector_counts.get(pick_sec["sector"], 0) + 1
+                    free_slots -= 1
+                except Exception as e:
+                    actions.append(f"潜伏买入失败 {pick_sec['sector']}: {e}")
+
+    # 2b. Fill remaining free slots with AI Committee STRONG_BUY / BUY candidates under max_per_sector <= 2
     for d in committee["decisions"]:
         if free_slots <= 0:
             break
         if d["role"] != "策略候选" or d["decision"] not in ("STRONG_BUY", "BUY"):
             continue
         if d["symbol"] in held_syms:
+            continue
+        sec = sr.classify_stock_sector(d["name"], d["symbol"])
+        if sector_counts.get(sec, 0) >= max_per_sector:
+            actions.append(f"跳过 {d['name']}({d['code']})：[{sec}]板块已达单板块上限({max_per_sector}只)")
             continue
         snap_now = acc.get_snapshot()
         budget = min(snap_now["cash"] * 0.995, target_slot_amt)
@@ -444,14 +560,22 @@ def execute_committee_rebalance(acc, committee, max_slots=5):
             actions.append(f"跳过 {d['name']}({d['code']})：单手需 ¥{d['price']*100:,.0f}，预算不足")
             continue
         try:
-            tr = acc.buy(d["symbol"], lots * 100, note=f"AI投委会{d['decision']}(共识{d['consensus_score']:+.0f})")
-            actions.append(f"买入 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [共识{d['consensus_score']:+.0f}]")
+            tr = acc.buy(d["symbol"], lots * 100, note=f"AI投委会{d['decision']}[{sec}](共识{d['consensus_score']:+.0f})")
+            actions.append(f"买入 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [{sec}/共识{d['consensus_score']:+.0f}]")
             held_syms.add(d["symbol"])
+            sector_counts[sec] = sector_counts.get(sec, 0) + 1
             free_slots -= 1
         except Exception as e:
             actions.append(f"买入失败 {d['name']}: {e}")
 
     return {"actions": actions, "snapshot": acc.get_snapshot()}
+
+
+def run_and_save_sector_radar():
+    radar = sr.analyze_sectors()
+    pt.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    SECTOR_PATH.write_text(json.dumps(radar, ensure_ascii=False, indent=2), encoding="utf-8")
+    return radar
 
 
 def run_and_save_committee(snap, sig):
@@ -473,8 +597,9 @@ def main():
     if args.mode == "reset":
         acc.reset(args.capital)
         snap = acc.get_snapshot()
+        radar = run_and_save_sector_radar()
         logs = append_run_log({"time": snap["updated_at"], "mode": "reset", "summary": f"重置初始本金为 ¥{args.capital:,.2f}"})
-        out = render_static_dashboard(snap, logs, committee=None)
+        out = render_static_dashboard(snap, logs, committee=None, sector_radar=radar)
         print(f"[RESET] 完成，静态看板已更新: {out}", flush=True)
         return
 
@@ -483,9 +608,13 @@ def main():
         print(f"[SKIP] 今日 ({pt.today_str()}) 非 A 股交易日（最新行情日期 {q_date}），跳过自动调仓。", flush=True)
         snap = acc.get_snapshot()
         cm = json.loads(COMMITTEE_PATH.read_text(encoding="utf-8")) if COMMITTEE_PATH.exists() else None
+        radar = json.loads(SECTOR_PATH.read_text(encoding="utf-8")) if SECTOR_PATH.exists() else None
         logs = append_run_log({"time": snap["updated_at"], "mode": args.mode, "summary": f"非交易日(行情日 {q_date})，仅刷新静态页"})
-        render_static_dashboard(snap, logs, committee=cm)
+        render_static_dashboard(snap, logs, committee=cm, sector_radar=radar)
         return
+
+    print("[0/4] 扫描 10 大行业板块强弱与弱势多日拐点雷达...", flush=True)
+    radar = run_and_save_sector_radar()
 
     if args.mode == "rebalance":
         print("[1/4] 扫描策略 B 最新候选池...", flush=True)
@@ -493,15 +622,15 @@ def main():
         snap0 = acc.get_snapshot()
         print("[2/4] 召开 6-Agent AI 投委会进行多空辩论与风控审查...", flush=True)
         committee = run_and_save_committee(snap0, sig)
-        print(f"[3/4] 按 AI 投委会决议执行自动调仓 ({sig['regime']['label']})...", flush=True)
-        res = execute_committee_rebalance(acc, committee, max_slots=5)
+        print(f"[3/4] 按 AI 投委会 + 板块分散 + 弱势多日拐点规则执行自动调仓 ({sig['regime']['label']})...", flush=True)
+        res = execute_committee_rebalance(acc, committee, sector_radar=radar, max_slots=5, max_per_sector=2)
         snap = res["snapshot"]
         summary = "；".join(res["actions"]) if res["actions"] else "投委会复核完毕，无新调仓动作"
         logs = append_run_log({"time": snap["updated_at"], "mode": "rebalance", "summary": summary})
-        out = render_static_dashboard(snap, logs, committee=committee)
+        out = render_static_dashboard(snap, logs, committee=committee, sector_radar=radar)
         print(f"[4/4] 调仓完成！总资产 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')})\n      动作: {summary}\n      看板: {out}", flush=True)
         if args.send_email:
-            send_daily_email(snap, summary, committee=committee)
+            send_daily_email(snap, summary, committee=committee, sector_radar=radar)
     else:
         snap = acc.get_snapshot()
         sig = snap.get("strategy_b")
@@ -509,10 +638,10 @@ def main():
         committee = run_and_save_committee(snap, sig)
         summary = f"收盘更新净值 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')}，当日 {fmt_sign(snap['day_pnl'])})"
         logs = append_run_log({"time": snap["updated_at"], "mode": "mark_to_market", "summary": summary})
-        out = render_static_dashboard(snap, logs, committee=committee)
+        out = render_static_dashboard(snap, logs, committee=committee, sector_radar=radar)
         print(f"[MARK] {summary}\n       看板: {out}", flush=True)
         if args.send_email:
-            send_daily_email(snap, summary, committee=committee)
+            send_daily_email(snap, summary, committee=committee, sector_radar=radar)
 
 
 if __name__ == "__main__":
