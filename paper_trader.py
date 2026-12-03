@@ -462,7 +462,7 @@ def scan_strategy_b_signals(top_n=120):
             if not pts or len(pts) < 26:
                 continue
             arr = np.array([[p[1], p[2], p[3], p[4], p[5]] for p in pts], dtype=np.float64)
-            C, V = arr[:, 3], arr[:, 4]
+            H, L, C, V = arr[:, 1], arr[:, 2], arr[:, 3], arr[:, 4]
             cl = C[-1]
             ma5 = C[-5:].mean()
             ma20 = C[-20:].mean()
@@ -475,8 +475,14 @@ def scan_strategy_b_signals(top_n=120):
             pv_ratio = (v_w[up_m].mean() if up_m.any() else 0.0) / ((v_w[dn_m].mean() if dn_m.any() else 1e-9) + 1e-9)
             vol20 = float(np.std(r_w) * math.sqrt(242))
 
-            if (cl > ma5 > ma20) and (ma20 > ma20_prev) and (0.05 <= r20 <= 0.45) and (r5 <= 0.22) and (pv_ratio >= 1.15):
-                score = 1.5 * r20 + 0.35 * min(pv_ratio, 3.0) - 0.4 * vol20
+            # Alpha101 microstructure: 5d intraday close strength & 20d price-volume correlation
+            intr5 = float(np.mean((C[-5:] - L[-5:]) / (H[-5:] - L[-5:] + 1e-9)))
+            cw = C[-20:]
+            cw_c, vw_c = cw - cw.mean(), v_w - v_w.mean()
+            corr_pv = float(np.sum(cw_c * vw_c) / (math.sqrt(np.sum(cw_c ** 2) * np.sum(vw_c ** 2)) + 1e-9))
+
+            if (cl > ma5 > ma20) and (ma20 > ma20_prev) and (0.05 <= r20 <= 0.45) and (r5 <= 0.22) and (pv_ratio >= 1.15) and (intr5 >= 0.42):
+                score = 1.5 * r20 + 0.35 * min(pv_ratio, 3.0) - 0.4 * vol20 + 0.35 * (intr5 - 0.5) + 0.20 * corr_pv
                 q = pool_map[sym]
                 candidates.append({
                     "symbol": sym,
