@@ -569,7 +569,7 @@ def run_and_save_committee(snap, sig):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["rebalance", "mark_to_market", "reset"], default="rebalance")
+    parser.add_argument("--mode", choices=["morning_risk", "rebalance", "mark_to_market", "reset"], default="rebalance")
     parser.add_argument("--capital", type=float, default=100000.0)
     parser.add_argument("--force", action="store_true", help="Run even if today is not a trading day")
     parser.add_argument("--send-email", action="store_true", help="Send daily PnL email via SMTP")
@@ -593,6 +593,33 @@ def main():
         radar = json.loads(SECTOR_PATH.read_text(encoding="utf-8")) if SECTOR_PATH.exists() else None
         logs = append_run_log({"time": snap["updated_at"], "mode": args.mode, "summary": f"非交易日(行情日 {q_date})，仅刷新静态页"})
         render_static_dashboard(snap, logs, committee=cm, sector_radar=radar)
+        return
+
+    if args.mode == "morning_risk":
+        print("[09:35] 早盘风控巡检（仅检查可卖持仓 -5% 硬止损 / 移动止盈，绝不追高开新仓）...", flush=True)
+        snap = acc.get_snapshot()
+        actions = []
+        for p in snap["positions"]:
+            if p["sellable"] <= 0:
+                continue
+            reason = None
+            if p["pnl_pct"] <= -5.0:
+                reason = f"早盘触发-5%硬止损({p['pnl_pct']:.2f}%)"
+            elif p["pnl_pct"] >= 5.0 and p.get("trailing_px") and p["price"] <= p["trailing_px"]:
+                reason = f"早盘触发移动止盈(现价{p['price']}<=线{p['trailing_px']})"
+            if reason:
+                try:
+                    tr = acc.sell(p["symbol"], p["sellable"], note=reason)
+                    actions.append(f"卖出 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [{reason}]")
+                except Exception as e:
+                    actions.append(f"早盘卖出失败 {p['name']}: {e}")
+        snap = acc.get_snapshot()
+        cm = json.loads(COMMITTEE_PATH.read_text(encoding="utf-8")) if COMMITTEE_PATH.exists() else None
+        radar = json.loads(SECTOR_PATH.read_text(encoding="utf-8")) if SECTOR_PATH.exists() else None
+        summary = "；".join(actions) if actions else "早盘风控巡检正常，无持仓触及止损/移动止盈"
+        logs = append_run_log({"time": snap["updated_at"], "mode": "morning_risk", "summary": summary})
+        out = render_static_dashboard(snap, logs, committee=cm, sector_radar=radar)
+        print(f"[MORNING] {summary}\n          看板: {out}", flush=True)
         return
 
     print("[0/4] 扫描 10 大行业板块强弱与弱势多日拐点雷达...", flush=True)
