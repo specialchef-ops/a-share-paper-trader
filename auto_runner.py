@@ -17,10 +17,12 @@ from email.mime.text import MIMEText
 from pathlib import Path
 
 import paper_trader as pt
+import trading_agents as ta
 
 APP_DIR = Path(__file__).resolve().parent
 DOCS_DIR = APP_DIR / "docs"
 LOG_PATH = pt.DATA_DIR / "run_logs.json"
+COMMITTEE_PATH = pt.DATA_DIR / "committee_report.json"
 
 
 def is_trading_day_today():
@@ -57,7 +59,48 @@ def cls_sign(v):
     return "up" if n > 0 else ("dn" if n < 0 else "")
 
 
-def render_static_dashboard(snap, logs):
+def render_committee_html(committee):
+    if not committee or not committee.get("decisions"):
+        return '<div class="empty">暂无 AI 投委会辩论记录</div>'
+    badge_map = {
+        "STRONG_BUY": ("强烈买入", "up", "rgba(255,90,95,0.18)", "#ff8084"),
+        "BUY": ("同意买入", "up", "rgba(255,90,95,0.12)", "#ff9ca0"),
+        "HOLD_STRONG": ("坚定持有", "green", "rgba(43,213,118,0.16)", "#5ce697"),
+        "HOLD_WATCH": ("持仓观察", "muted", "rgba(139,155,180,0.16)", "#cbd5e1"),
+        "SELL": ("风控/空方卖出", "dn", "rgba(43,213,118,0.22)", "#2bd576"),
+        "VETO_SKIP": ("风控一票否决", "muted", "rgba(245,158,11,0.16)", "#fbbf24"),
+        "WATCH": ("分歧观望", "muted", "rgba(139,155,180,0.14)", "#94a3b8"),
+    }
+    cards = []
+    for d in committee["decisions"]:
+        lbl, _, bg, fg = badge_map.get(d["decision"], (d["decision"], "muted", "rgba(139,155,180,0.14)", "#cbd5e1"))
+        chips = "".join(
+            f"<span class='chip'><b>{html.escape(a['agent'])}</b> {html.escape(a['stance'])} ({a['score']:+d})</span>"
+            for a in d["agents"]
+        )
+        pnl_tag = f" | 持仓盈亏 <b class='{cls_sign(d['pnl_pct'])}'>{fmt_sign(d['pnl_pct'], '%')}</b>" if d.get("pnl_pct") is not None else ""
+        cards.append(
+            f"<div class='ag-card'>"
+            f"  <div class='ag-top'>"
+            f"    <div><span class='role-tag'>{html.escape(d['role'])}</span> <code>{html.escape(d['code'])}</code> <b>{html.escape(d['name'])}</b> "
+            f"    <span class='muted'>现价 {d['price']:.2f} (<span class='{cls_sign(d['chg_pct'])}'>{fmt_sign(d['chg_pct'], '%')}</span>){pnl_tag}</span></div>"
+            f"    <div style='display:flex;align-items:center;gap:8px'>"
+            f"      <span class='muted'>共识分 <b class='{cls_sign(d['consensus_score'])}'>{d['consensus_score']:+.1f}</b></span>"
+            f"      <span class='pill' style='background:{bg};color:{fg};border:1px solid {fg}55'>{lbl}</span>"
+            f"    </div>"
+            f"  </div>"
+            f"  <div class='chips'>{chips}</div>"
+            f"  <div class='debate'>"
+            f"    <div><b class='up'>多头论点：</b>{html.escape(d['debate']['bull'])}</div>"
+            f"    <div><b class='dn'>空头风险：</b>{html.escape(d['debate']['bear'])}</div>"
+            f"    <div><b style='color:#7db4ff'>基金经理终审：</b>{html.escape(d['pm_note'])}</div>"
+            f"  </div>"
+            f"</div>"
+        )
+    return "".join(cards)
+
+
+def render_static_dashboard(snap, logs, committee=None):
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     hist = snap.get("equity_history") or []
     # Build SVG equity curve
@@ -188,6 +231,12 @@ def render_static_dashboard(snap, logs):
   .pill.red {{ background:rgba(255,90,95,0.16); color:#ff8084; border:1px solid rgba(255,90,95,0.4); }}
   .empty {{ text-align:center; color:var(--muted); padding:18px 0; }}
   ul.logs {{ list-style:none; font-size:12px; display:flex; flex-direction:column; gap:6px; }}
+  .ag-card {{ background:#0d1320; border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-bottom:10px; }}
+  .ag-top {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }}
+  .role-tag {{ font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,0.18); color:#93c5fd; margin-right:4px; }}
+  .chips {{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }}
+  .chip {{ font-size:11px; padding:2px 8px; border-radius:6px; background:#151e30; border:1px solid rgba(59,130,246,0.22); color:#cbd5e1; }}
+  .debate {{ font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:4px; }}
   footer {{ margin-top:20px; font-size:11px; color:var(--muted); text-align:center; }}
 </style>
 </head>
@@ -216,6 +265,14 @@ def render_static_dashboard(snap, logs):
   <div class="card">
     <div class="card-hd"><h2>账户净值走势</h2><span class="muted">自动按交易日记录</span></div>
     <div class="chart">{svg_html}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <h2>AI 投委会 · 多智能体辩论大厅（TradingAgents × AI Hedge Fund）</h2>
+      <span class="muted">{html.escape((committee or {}).get('engine', '6-Agent Quant Committee'))} · {html.escape((committee or {}).get('generated_at', '--'))}</span>
+    </div>
+    {render_committee_html(committee)}
   </div>
 
   <div class="card">
@@ -248,7 +305,7 @@ def render_static_dashboard(snap, logs):
     return DOCS_DIR / "index.html"
 
 
-def send_daily_email(snap, summary_text, dashboard_url="https://specialchef-ops.github.io/a-share-paper-trader/"):
+def send_daily_email(snap, summary_text, committee=None, dashboard_url="https://specialchef-ops.github.io/a-share-paper-trader/"):
     smtp_user = os.environ.get("SMTP_USER", "").strip()
     smtp_pass = os.environ.get("SMTP_PASS", "").strip()
     mail_to = os.environ.get("MAIL_TO", "").strip() or smtp_user
@@ -290,6 +347,15 @@ def send_daily_email(snap, summary_text, dashboard_url="https://specialchef-ops.
         )
         tr_html = f"<h3 style='margin:16px 0 8px;font-size:14px'>今日成交流水</h3><ul style='margin:0;padding-left:18px;font-size:13px;line-height:1.6'>{items}</ul>"
 
+    cm_html = ""
+    if committee and committee.get("decisions"):
+        cm_items = "".join(
+            f"<li><b>[{html.escape(d['role'])}] {html.escape(d['name'])}({html.escape(d['code'])})</b> → "
+            f"<b>{html.escape(d['decision'])}</b> (共识分 {d['consensus_score']:+.1f})：{html.escape(d['pm_note'])}</li>"
+            for d in committee["decisions"][:6]
+        )
+        cm_html = f"<h3 style='margin:16px 0 8px;font-size:14px'>AI 投委会核心决议（6-Agent 辩论）</h3><ul style='margin:0;padding-left:18px;font-size:12.5px;line-height:1.65'>{cm_items}</ul>"
+
     c_day = "#d93025" if snap["day_pnl"] >= 0 else "#188038"
     c_tot = "#d93025" if snap["total_pnl"] >= 0 else "#188038"
     body_html = f"""
@@ -315,9 +381,10 @@ def send_daily_email(snap, summary_text, dashboard_url="https://specialchef-ops.
         </tr></thead>
         <tbody>{pos_rows}</tbody>
       </table>
+      {cm_html}
       {tr_html}
-      <p style="margin:18px 0 8px"><a href="{dashboard_url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600">打开在线实时看板 →</a></p>
-      <p style="font-size:11px;color:#94a3b8;margin-top:14px">由 GitHub Actions (策略B · 主线趋势中军3日轮动) 自动发送，仅供量化研究参考。</p>
+      <p style="margin:18px 0 8px"><a href="{dashboard_url}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600">打开在线多智能体辩论看板 →</a></p>
+      <p style="font-size:11px;color:#94a3b8;margin-top:14px">由 GitHub Actions (TradingAgents × AI Hedge Fund · 6-Agent 投委会) 自动发送，仅供量化研究参考。</p>
     </div>"""
 
     msg = MIMEMultipart("alternative")
@@ -340,6 +407,60 @@ def send_daily_email(snap, summary_text, dashboard_url="https://specialchef-ops.
     return True
 
 
+def execute_committee_rebalance(acc, committee, max_slots=5):
+    """Execute trades strictly governed by the 6-Agent AI Investment Committee decisions."""
+    actions = []
+    snap = acc.get_snapshot()
+    pos_map = {p["symbol"]: p for p in snap["positions"]}
+
+    # 1. Process SELL verdicts on sellable holdings
+    for d in committee["decisions"]:
+        if d["role"] == "当前持仓" and d["decision"] == "SELL":
+            p = pos_map.get(d["symbol"])
+            if p and p["sellable"] > 0:
+                try:
+                    tr = acc.sell(d["symbol"], p["sellable"], note=f"AI投委会卖出(共识{d['consensus_score']:+.0f})")
+                    actions.append(f"卖出 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [{d['pm_note']}]")
+                except Exception as e:
+                    actions.append(f"卖出失败 {d['name']}: {e}")
+
+    # 2. Process STRONG_BUY / BUY verdicts into free slots
+    snap = acc.get_snapshot()
+    held_syms = {p["symbol"] for p in snap["positions"]}
+    free_slots = max_slots - len(held_syms)
+    target_slot_amt = snap["total_equity"] / max_slots
+
+    for d in committee["decisions"]:
+        if free_slots <= 0:
+            break
+        if d["role"] != "策略候选" or d["decision"] not in ("STRONG_BUY", "BUY"):
+            continue
+        if d["symbol"] in held_syms:
+            continue
+        snap_now = acc.get_snapshot()
+        budget = min(snap_now["cash"] * 0.995, target_slot_amt)
+        lots = int(budget // (d["price"] * 100.0))
+        if lots <= 0:
+            actions.append(f"跳过 {d['name']}({d['code']})：单手需 ¥{d['price']*100:,.0f}，预算不足")
+            continue
+        try:
+            tr = acc.buy(d["symbol"], lots * 100, note=f"AI投委会{d['decision']}(共识{d['consensus_score']:+.0f})")
+            actions.append(f"买入 {tr['name']}({tr['code']}) {tr['shares']}股 @ ¥{tr['price']} [共识{d['consensus_score']:+.0f}]")
+            held_syms.add(d["symbol"])
+            free_slots -= 1
+        except Exception as e:
+            actions.append(f"买入失败 {d['name']}: {e}")
+
+    return {"actions": actions, "snapshot": acc.get_snapshot()}
+
+
+def run_and_save_committee(snap, sig):
+    committee = ta.evaluate_committee(snap, sig)
+    pt.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    COMMITTEE_PATH.write_text(json.dumps(committee, ensure_ascii=False, indent=2), encoding="utf-8")
+    return committee
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["rebalance", "mark_to_market", "reset"], default="rebalance")
@@ -353,7 +474,7 @@ def main():
         acc.reset(args.capital)
         snap = acc.get_snapshot()
         logs = append_run_log({"time": snap["updated_at"], "mode": "reset", "summary": f"重置初始本金为 ¥{args.capital:,.2f}"})
-        out = render_static_dashboard(snap, logs)
+        out = render_static_dashboard(snap, logs, committee=None)
         print(f"[RESET] 完成，静态看板已更新: {out}", flush=True)
         return
 
@@ -361,30 +482,37 @@ def main():
     if not traded_today and not args.force:
         print(f"[SKIP] 今日 ({pt.today_str()}) 非 A 股交易日（最新行情日期 {q_date}），跳过自动调仓。", flush=True)
         snap = acc.get_snapshot()
+        cm = json.loads(COMMITTEE_PATH.read_text(encoding="utf-8")) if COMMITTEE_PATH.exists() else None
         logs = append_run_log({"time": snap["updated_at"], "mode": args.mode, "summary": f"非交易日(行情日 {q_date})，仅刷新静态页"})
-        render_static_dashboard(snap, logs)
+        render_static_dashboard(snap, logs, committee=cm)
         return
 
     if args.mode == "rebalance":
-        print("[1/3] 扫描策略 B 最新信号...", flush=True)
+        print("[1/4] 扫描策略 B 最新候选池...", flush=True)
         sig = pt.scan_strategy_b_signals(top_n=120)
-        print(f"[2/3] 执行策略 B 自动调仓 ({sig['regime']['label']})...", flush=True)
-        res = pt.execute_strategy_b_rebalance(acc, max_slots=5)
+        snap0 = acc.get_snapshot()
+        print("[2/4] 召开 6-Agent AI 投委会进行多空辩论与风控审查...", flush=True)
+        committee = run_and_save_committee(snap0, sig)
+        print(f"[3/4] 按 AI 投委会决议执行自动调仓 ({sig['regime']['label']})...", flush=True)
+        res = execute_committee_rebalance(acc, committee, max_slots=5)
         snap = res["snapshot"]
-        summary = "；".join(res["actions"]) if res["actions"] else "无调仓动作"
+        summary = "；".join(res["actions"]) if res["actions"] else "投委会复核完毕，无新调仓动作"
         logs = append_run_log({"time": snap["updated_at"], "mode": "rebalance", "summary": summary})
-        out = render_static_dashboard(snap, logs)
-        print(f"[3/3] 调仓完成！总资产 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')})\n      动作: {summary}\n      看板: {out}", flush=True)
+        out = render_static_dashboard(snap, logs, committee=committee)
+        print(f"[4/4] 调仓完成！总资产 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')})\n      动作: {summary}\n      看板: {out}", flush=True)
         if args.send_email:
-            send_daily_email(snap, summary)
+            send_daily_email(snap, summary, committee=committee)
     else:
         snap = acc.get_snapshot()
+        sig = snap.get("strategy_b")
+        print("[1/2] 召开收盘 6-Agent AI 投委会复盘当前持仓...", flush=True)
+        committee = run_and_save_committee(snap, sig)
         summary = f"收盘更新净值 ¥{snap['total_equity']:,.2f} ({fmt_sign(snap['total_ret_pct'], '%')}，当日 {fmt_sign(snap['day_pnl'])})"
         logs = append_run_log({"time": snap["updated_at"], "mode": "mark_to_market", "summary": summary})
-        out = render_static_dashboard(snap, logs)
+        out = render_static_dashboard(snap, logs, committee=committee)
         print(f"[MARK] {summary}\n       看板: {out}", flush=True)
         if args.send_email:
-            send_daily_email(snap, summary)
+            send_daily_email(snap, summary, committee=committee)
 
 
 if __name__ == "__main__":
