@@ -65,12 +65,12 @@ jobs:
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
         run: |
           MODE="${{ github.event.inputs.mode }}"
+          SCHED="${{ github.event.schedule }}"
           SEND_MAIL_FLAG=""
           if [ -z "$MODE" ]; then
-            HOUR_UTC=$(date -u +%H)
-            if [ "$HOUR_UTC" = "01" ] || [ "$HOUR_UTC" = "02" ]; then
+            if [ "$SCHED" = "35 1 * * 1-5" ]; then
               MODE="morning_risk"
-            elif [ "$HOUR_UTC" = "06" ]; then
+            elif [ "$SCHED" = "52 6 * * 1-5" ]; then
               MODE="rebalance"
             else
               MODE="mark_to_market"
