@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 21:06:31",
+  "updated_at": "2026-12-04 23:25:40",
   "csi500_r5_pct": 1.61,
   "csi500_r20_pct": -2.76,
   "strong_sectors": [
@@ -7,30 +7,6 @@
     "通信算力"
   ],
   "weak_focus": [
-    {
-      "symbol": "sh512200",
-      "code": "512200",
-      "sector": "房地产",
-      "group": "顺周期/政策",
-      "price": 1.068,
-      "chg_pct": 0.09,
-      "r3_pct": 1.71,
-      "r5_pct": 8.54,
-      "r20_pct": -8.01,
-      "r60_pct": -13.31,
-      "weak_days_10": 10,
-      "rsi6": 100.0,
-      "vol_shrink": 0.45,
-      "strength_score": 0.23,
-      "regime": "弱势多日·拐点潜伏",
-      "focus_level": "HIGH",
-      "turnaround_signals": [
-        "今日逆市/收红(+0.09%)",
-        "站回MA5短均线",
-        "缩量抛压衰竭(量比0.45)"
-      ],
-      "action_hint": "重点关注！长期弱势后已现企稳/缩量信号，可配1个高低切潜伏槽位"
-    },
     {
       "symbol": "sh512010",
       "code": "512010",
@@ -113,6 +89,28 @@
       "focus_level": "WATCH",
       "turnaround_signals": [
         "缩量抛压衰竭(量比0.44)"
+      ],
+      "action_hint": "重点跟踪！已连续弱势多日，等待站回MA5或缩量止跌阳线再出手"
+    },
+    {
+      "symbol": "sh512200",
+      "code": "512200",
+      "sector": "房地产",
+      "group": "顺周期/政策",
+      "price": 1.045,
+      "chg_pct": -2.15,
+      "r3_pct": -1.79,
+      "r5_pct": 1.36,
+      "r20_pct": -8.49,
+      "r60_pct": -15.18,
+      "weak_days_10": 10,
+      "rsi6": 78.5,
+      "vol_shrink": 0.46,
+      "strength_score": -3.26,
+      "regime": "弱势多日·筑底观察",
+      "focus_level": "WATCH",
+      "turnaround_signals": [
+        "缩量抛压衰竭(量比0.46)"
       ],
       "action_hint": "重点跟踪！已连续弱势多日，等待站回MA5或缩量止跌阳线再出手"
     },
@@ -231,30 +229,6 @@
       "action_hint": "低波动防御底仓，适合配1个槽位平滑组合回撤"
     },
     {
-      "symbol": "sh512200",
-      "code": "512200",
-      "sector": "房地产",
-      "group": "顺周期/政策",
-      "price": 1.068,
-      "chg_pct": 0.09,
-      "r3_pct": 1.71,
-      "r5_pct": 8.54,
-      "r20_pct": -8.01,
-      "r60_pct": -13.31,
-      "weak_days_10": 10,
-      "rsi6": 100.0,
-      "vol_shrink": 0.45,
-      "strength_score": 0.23,
-      "regime": "弱势多日·拐点潜伏",
-      "focus_level": "HIGH",
-      "turnaround_signals": [
-        "今日逆市/收红(+0.09%)",
-        "站回MA5短均线",
-        "缩量抛压衰竭(量比0.45)"
-      ],
-      "action_hint": "重点关注！长期弱势后已现企稳/缩量信号，可配1个高低切潜伏槽位"
-    },
-    {
       "symbol": "sh512010",
       "code": "512010",
       "sector": "医药生物",
@@ -296,6 +270,28 @@
       "focus_level": "WATCH",
       "turnaround_signals": [
         "缩量抛压衰竭(量比0.44)"
+      ],
+      "action_hint": "重点跟踪！已连续弱势多日，等待站回MA5或缩量止跌阳线再出手"
+    },
+    {
+      "symbol": "sh512200",
+      "code": "512200",
+      "sector": "房地产",
+      "group": "顺周期/政策",
+      "price": 1.045,
+      "chg_pct": -2.15,
+      "r3_pct": -1.79,
+      "r5_pct": 1.36,
+      "r20_pct": -8.49,
+      "r60_pct": -15.18,
+      "weak_days_10": 10,
+      "rsi6": 78.5,
+      "vol_shrink": 0.46,
+      "strength_score": -3.26,
+      "regime": "弱势多日·筑底观察",
+      "focus_level": "WATCH",
+      "turnaround_signals": [
+        "缩量抛压衰竭(量比0.46)"
       ],
       "action_hint": "重点跟踪！已连续弱势多日，等待站回MA5或缩量止跌阳线再出手"
     },

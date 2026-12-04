@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 84442.2,
+  "cash": 22396.59,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh688981": {
@@ -15,6 +15,66 @@
         {
           "date": "2026-12-03",
           "shares": 100
+        }
+      ]
+    },
+    "sz002131": {
+      "symbol": "sz002131",
+      "code": "002131",
+      "name": "利欧股份",
+      "shares": 4200,
+      "avg_cost": 4.5912,
+      "entry_date": "2026-12-04",
+      "high_price": 4.59,
+      "lots": [
+        {
+          "date": "2026-12-04",
+          "shares": 4200
+        }
+      ]
+    },
+    "sz300454": {
+      "symbol": "sz300454",
+      "code": "300454",
+      "name": "深信服",
+      "shares": 100,
+      "avg_cost": 133.0413,
+      "entry_date": "2026-12-04",
+      "high_price": 132.99,
+      "lots": [
+        {
+          "date": "2026-12-04",
+          "shares": 100
+        }
+      ]
+    },
+    "sz300475": {
+      "symbol": "sz300475",
+      "code": "300475",
+      "name": "香农芯创",
+      "shares": 100,
+      "avg_cost": 101.451,
+      "entry_date": "2026-12-04",
+      "high_price": 101.4,
+      "lots": [
+        {
+          "date": "2026-12-04",
+          "shares": 100
+        }
+      ]
+    },
+    "sz002436": {
+      "symbol": "sz002436",
+      "code": "002436",
+      "name": "兴森科技",
+      "shares": 600,
+      "avg_cost": 32.1886,
+      "entry_date": "2026-12-04",
+      "high_price": 32.18,
+      "lots": [
+        {
+          "date": "2026-12-04",
+          "shares": 600
         }
       ]
     }
@@ -109,6 +169,78 @@
       },
       "realized_pnl": -1130.8,
       "note": "AI投委会卖出(共识+6)"
+    },
+    {
+      "time": "2026-12-04 23:26:02",
+      "side": "BUY",
+      "symbol": "sz002131",
+      "code": "002131",
+      "name": "利欧股份",
+      "shares": 4200,
+      "price": 4.59,
+      "amount": 19278.0,
+      "fee": 5.19,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.19
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+39)"
+    },
+    {
+      "time": "2026-12-04 23:26:03",
+      "side": "BUY",
+      "symbol": "sz300454",
+      "code": "300454",
+      "name": "深信服",
+      "shares": 100,
+      "price": 132.99,
+      "amount": 13299.0,
+      "fee": 5.13,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.13
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+36)"
+    },
+    {
+      "time": "2026-12-04 23:26:05",
+      "side": "BUY",
+      "symbol": "sz300475",
+      "code": "300475",
+      "name": "香农芯创",
+      "shares": 100,
+      "price": 101.4,
+      "amount": 10140.0,
+      "fee": 5.1,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.1
+      },
+      "realized_pnl": null,
+      "note": "AI投委会BUY[半导体](共识+34)"
+    },
+    {
+      "time": "2026-12-04 23:26:08",
+      "side": "BUY",
+      "symbol": "sz002436",
+      "code": "002436",
+      "name": "兴森科技",
+      "shares": 600,
+      "price": 32.18,
+      "amount": 19308.0,
+      "fee": 5.19,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.19
+      },
+      "realized_pnl": null,
+      "note": "AI投委会BUY[通信算力](共识+21)"
     }
   ],
   "equity_history": [
@@ -119,8 +251,8 @@
     },
     {
       "date": "2026-12-04",
-      "nav": 97367.2,
-      "ret_pct": -2.63
+      "nav": 97346.59,
+      "ret_pct": -2.65
     }
   ]
 }
