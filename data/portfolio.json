@@ -1,38 +1,8 @@
 {
   "initial_capital": 100000.0,
-  "cash": 50533.51,
+  "cash": 84442.2,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
-    "sh600206": {
-      "symbol": "sh600206",
-      "code": "600206",
-      "name": "有研新材",
-      "shares": 400,
-      "avg_cost": 44.953,
-      "entry_date": "2026-12-03",
-      "high_price": 45.09,
-      "lots": [
-        {
-          "date": "2026-12-03",
-          "shares": 400
-        }
-      ]
-    },
-    "sh603236": {
-      "symbol": "sh603236",
-      "code": "603236",
-      "name": "移远通信",
-      "shares": 200,
-      "avg_cost": 91.3559,
-      "entry_date": "2026-12-03",
-      "high_price": 91.33,
-      "lots": [
-        {
-          "date": "2026-12-03",
-          "shares": 200
-        }
-      ]
-    },
     "sh688981": {
       "symbol": "sh688981",
       "code": "688981",
@@ -103,6 +73,42 @@
       },
       "realized_pnl": null,
       "note": "策略B自动买入(Score=0.4885)"
+    },
+    {
+      "time": "2026-12-04 14:45:11",
+      "side": "SELL",
+      "symbol": "sh603236",
+      "code": "603236",
+      "name": "移远通信",
+      "shares": 200,
+      "price": 85.36,
+      "amount": 17072.0,
+      "fee": 13.71,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.54,
+        "transfer": 0.17
+      },
+      "realized_pnl": -1212.89,
+      "note": "AI投委会卖出(共识+27)"
+    },
+    {
+      "time": "2026-12-04 14:45:12",
+      "side": "SELL",
+      "symbol": "sh600206",
+      "code": "600206",
+      "name": "有研新材",
+      "shares": 400,
+      "price": 42.16,
+      "amount": 16864.0,
+      "fee": 13.6,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.43,
+        "transfer": 0.17
+      },
+      "realized_pnl": -1130.8,
+      "note": "AI投委会卖出(共识+6)"
     }
   ],
   "equity_history": [
@@ -110,6 +116,11 @@
       "date": "2026-12-03",
       "nav": 98925.51,
       "ret_pct": -1.07
+    },
+    {
+      "date": "2026-12-04",
+      "nav": 97364.2,
+      "ret_pct": -2.64
     }
   ]
 }
