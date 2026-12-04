@@ -1,6 +1,6 @@
 {
-  "scanned_at": "2026-12-04 14:45:05",
-  "elapsed_s": 11.2,
+  "scanned_at": "2026-12-04 14:47:17",
+  "elapsed_s": 14.8,
   "regime": {
     "market_ok": true,
     "label": "绿灯（允许开仓）",
@@ -15,7 +15,7 @@
       "name": "中国长城",
       "price": 14.17,
       "chg_pct": 10.02,
-      "amount_yi": 32.67,
+      "amount_yi": 32.75,
       "r5_pct": 21.51,
       "r20_pct": 9.43,
       "pv_ratio": 1.25,
