@@ -1,38 +1,8 @@
 {
   "initial_capital": 100000.0,
-  "cash": 58128.35,
+  "cash": 83173.57,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
-    "sh688981": {
-      "symbol": "sh688981",
-      "code": "688981",
-      "name": "中芯国际",
-      "shares": 100,
-      "avg_cost": 132.1413,
-      "entry_date": "2026-12-03",
-      "high_price": 132.09,
-      "lots": [
-        {
-          "date": "2026-12-03",
-          "shares": 100
-        }
-      ]
-    },
-    "sz300454": {
-      "symbol": "sz300454",
-      "code": "300454",
-      "name": "深信服",
-      "shares": 100,
-      "avg_cost": 133.0413,
-      "entry_date": "2026-12-04",
-      "high_price": 132.99,
-      "lots": [
-        {
-          "date": "2026-12-04",
-          "shares": 100
-        }
-      ]
-    },
     "sz300475": {
       "symbol": "sz300475",
       "code": "300475",
@@ -247,6 +217,42 @@
       },
       "realized_pnl": -1573.08,
       "note": "早盘触发-5%硬止损(-8.09%)"
+    },
+    {
+      "time": "2026-12-08 09:36:00",
+      "side": "SELL",
+      "symbol": "sz300454",
+      "code": "300454",
+      "name": "深信服",
+      "shares": 100,
+      "price": 126.0,
+      "amount": 12600.0,
+      "fee": 11.43,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 6.3,
+        "transfer": 0.13
+      },
+      "realized_pnl": -715.56,
+      "note": "早盘触发-5%硬止损(-5.19%)"
+    },
+    {
+      "time": "2026-12-08 09:36:01",
+      "side": "SELL",
+      "symbol": "sh688981",
+      "code": "688981",
+      "name": "中芯国际",
+      "shares": 100,
+      "price": 124.68,
+      "amount": 12468.0,
+      "fee": 11.35,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 6.23,
+        "transfer": 0.12
+      },
+      "realized_pnl": -757.48,
+      "note": "早盘触发-5%硬止损(-5.67%)"
     }
   ],
   "equity_history": [
@@ -264,6 +270,11 @@
       "date": "2026-12-07",
       "nav": 94214.35,
       "ret_pct": -5.79
+    },
+    {
+      "date": "2026-12-08",
+      "nav": 92903.57,
+      "ret_pct": -7.1
     }
   ]
 }
