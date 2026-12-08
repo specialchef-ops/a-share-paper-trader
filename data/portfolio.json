@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 83173.57,
+  "cash": 51990.26,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sz300475": {
@@ -15,6 +15,36 @@
         {
           "date": "2026-12-04",
           "shares": 100
+        }
+      ]
+    },
+    "sh600809": {
+      "symbol": "sh600809",
+      "code": "600809",
+      "name": "山西汾酒",
+      "shares": 100,
+      "avg_cost": 152.3015,
+      "entry_date": "2026-12-08",
+      "high_price": 152.25,
+      "lots": [
+        {
+          "date": "2026-12-08",
+          "shares": 100
+        }
+      ]
+    },
+    "sz000066": {
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1200,
+      "avg_cost": 13.2943,
+      "entry_date": "2026-12-08",
+      "high_price": 13.29,
+      "lots": [
+        {
+          "date": "2026-12-08",
+          "shares": 1200
         }
       ]
     }
@@ -253,6 +283,42 @@
       },
       "realized_pnl": -757.48,
       "note": "早盘触发-5%硬止损(-5.67%)"
+    },
+    {
+      "time": "2026-12-08 14:53:39",
+      "side": "BUY",
+      "symbol": "sh600809",
+      "code": "600809",
+      "name": "山西汾酒",
+      "shares": 100,
+      "price": 152.25,
+      "amount": 15225.0,
+      "fee": 5.15,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.15
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[主要消费](共识+44)"
+    },
+    {
+      "time": "2026-12-08 14:53:40",
+      "side": "BUY",
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1200,
+      "price": 13.29,
+      "amount": 15948.0,
+      "fee": 5.16,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.16
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[通信算力](共识+42)"
     }
   ],
   "equity_history": [
@@ -273,8 +339,8 @@
     },
     {
       "date": "2026-12-08",
-      "nav": 92903.57,
-      "ret_pct": -7.1
+      "nav": 93275.26,
+      "ret_pct": -6.72
     }
   ]
 }
