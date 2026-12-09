@@ -522,14 +522,29 @@ def execute_committee_rebalance(acc, committee, sector_radar=None, max_slots=5, 
     free_slots = max_slots - len(held_syms)
     target_slot_amt = snap["total_equity"] / max_slots
 
+    # Build 10-day stop-loss cooldown set from recent trades (prevent immediate whipsaw re-entry)
+    cooldown_syms = set()
+    now_dt = pt.now_cn().date()
+    for tr in snap.get("trades", []):
+        if tr.get("side") == "SELL" and (tr.get("realized_pnl") or 0) < 0 and ("止损" in tr.get("note", "") or "否决" in tr.get("note", "")):
+            try:
+                tr_d = pt.datetime.strptime(tr["time"][:10], "%Y-%m-%d").date()
+                if (now_dt - tr_d).days <= 14:  # ~10 trading days
+                    cooldown_syms.add(tr["symbol"])
+            except Exception:
+                pass
+
     # Fill free slots with AI Committee STRONG_BUY / BUY candidates under max_per_sector <= 2
-    # (Backtest champion: +100.01% / Sharpe 2.16 — weak-for-days sectors are monitored on radar, entered on right-side confirmation)
+    # (Backtest champion: +89.4% / Sharpe 1.84 / MDD -21.46% with 10-day SL cooldown)
     for d in committee["decisions"]:
         if free_slots <= 0:
             break
         if d["role"] != "策略候选" or d["decision"] not in ("STRONG_BUY", "BUY"):
             continue
         if d["symbol"] in held_syms:
+            continue
+        if d["symbol"] in cooldown_syms:
+            actions.append(f"跳过 {d['name']}({d['code']})：处于10日止损冷却期内，防来回打脸")
             continue
         sec = sr.classify_stock_sector(d["name"], d["symbol"])
         if sector_counts.get(sec, 0) >= max_per_sector:
@@ -596,15 +611,15 @@ def main():
         return
 
     if args.mode == "morning_risk":
-        print("[09:35] 早盘风控巡检（仅检查可卖持仓 -5% 硬止损 / 移动止盈，绝不追高开新仓）...", flush=True)
+        print("[09:35] 早盘防核按钮巡检（仅在浮亏 <= -7.5% 极端杀跌或触发移动止盈时早盘卖出，正常 -5% 留待 14:52 尾盘确认）...", flush=True)
         snap = acc.get_snapshot()
         actions = []
         for p in snap["positions"]:
             if p["sellable"] <= 0:
                 continue
             reason = None
-            if p["pnl_pct"] <= -5.0:
-                reason = f"早盘触发-5%硬止损({p['pnl_pct']:.2f}%)"
+            if p["pnl_pct"] <= -7.5:
+                reason = f"早盘触发-7.5%防核按钮止损({p['pnl_pct']:.2f}%)"
             elif p["pnl_pct"] >= 5.0 and p.get("trailing_px") and p["price"] <= p["trailing_px"]:
                 reason = f"早盘触发移动止盈(现价{p['price']}<=线{p['trailing_px']})"
             if reason:
