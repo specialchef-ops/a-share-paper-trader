@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 51990.26,
+  "cash": 32997.94,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sz300475": {
@@ -33,18 +33,33 @@
         }
       ]
     },
-    "sz000066": {
-      "symbol": "sz000066",
-      "code": "000066",
-      "name": "中国长城",
-      "shares": 1200,
-      "avg_cost": 13.2943,
-      "entry_date": "2026-12-08",
-      "high_price": 13.41,
+    "sz002396": {
+      "symbol": "sz002396",
+      "code": "002396",
+      "name": "星网锐捷",
+      "shares": 700,
+      "avg_cost": 25.4074,
+      "entry_date": "2026-12-09",
+      "high_price": 25.4,
       "lots": [
         {
-          "date": "2026-12-08",
-          "shares": 1200
+          "date": "2026-12-09",
+          "shares": 700
+        }
+      ]
+    },
+    "sz002131": {
+      "symbol": "sz002131",
+      "code": "002131",
+      "name": "利欧股份",
+      "shares": 4000,
+      "avg_cost": 4.6813,
+      "entry_date": "2026-12-09",
+      "high_price": 4.68,
+      "lots": [
+        {
+          "date": "2026-12-09",
+          "shares": 4000
         }
       ]
     }
@@ -319,6 +334,60 @@
       },
       "realized_pnl": null,
       "note": "AI投委会STRONG_BUY[通信算力](共识+42)"
+    },
+    {
+      "time": "2026-12-09 14:53:36",
+      "side": "SELL",
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1200,
+      "price": 14.61,
+      "amount": 17532.0,
+      "fee": 13.95,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.77,
+        "transfer": 0.18
+      },
+      "realized_pnl": 1564.89,
+      "note": "AI投委会卖出(共识+23)"
+    },
+    {
+      "time": "2026-12-09 14:53:38",
+      "side": "BUY",
+      "symbol": "sz002396",
+      "code": "002396",
+      "name": "星网锐捷",
+      "shares": 700,
+      "price": 25.4,
+      "amount": 17780.0,
+      "fee": 5.18,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.18
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+45)"
+    },
+    {
+      "time": "2026-12-09 14:53:39",
+      "side": "BUY",
+      "symbol": "sz002131",
+      "code": "002131",
+      "name": "利欧股份",
+      "shares": 4000,
+      "price": 4.68,
+      "amount": 18720.0,
+      "fee": 5.19,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.19
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+42)"
     }
   ],
   "equity_history": [
@@ -344,8 +413,8 @@
     },
     {
       "date": "2026-12-09",
-      "nav": 93237.26,
-      "ret_pct": -6.76
+      "nav": 94722.94,
+      "ret_pct": -5.28
     }
   ]
 }
