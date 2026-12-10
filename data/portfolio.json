@@ -1,23 +1,8 @@
 {
   "initial_capital": 100000.0,
-  "cash": 32997.94,
+  "cash": 25334.11,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
-    "sz300475": {
-      "symbol": "sz300475",
-      "code": "300475",
-      "name": "香农芯创",
-      "shares": 100,
-      "avg_cost": 101.451,
-      "entry_date": "2026-12-04",
-      "high_price": 107.51,
-      "lots": [
-        {
-          "date": "2026-12-04",
-          "shares": 100
-        }
-      ]
-    },
     "sh600809": {
       "symbol": "sh600809",
       "code": "600809",
@@ -25,7 +10,7 @@
       "shares": 100,
       "avg_cost": 152.3015,
       "entry_date": "2026-12-08",
-      "high_price": 152.34,
+      "high_price": 153.25,
       "lots": [
         {
           "date": "2026-12-08",
@@ -60,6 +45,21 @@
         {
           "date": "2026-12-09",
           "shares": 4000
+        }
+      ]
+    },
+    "sz000066": {
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1300,
+      "avg_cost": 14.394,
+      "entry_date": "2026-12-10",
+      "high_price": 14.39,
+      "lots": [
+        {
+          "date": "2026-12-10",
+          "shares": 1300
         }
       ]
     }
@@ -388,6 +388,42 @@
       },
       "realized_pnl": null,
       "note": "AI投委会STRONG_BUY[其他成长](共识+42)"
+    },
+    {
+      "time": "2026-12-10 14:53:49",
+      "side": "SELL",
+      "symbol": "sz300475",
+      "code": "300475",
+      "name": "香农芯创",
+      "shares": 100,
+      "price": 110.59,
+      "amount": 11059.0,
+      "fee": 10.64,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 5.53,
+        "transfer": 0.11
+      },
+      "realized_pnl": 903.26,
+      "note": "AI投委会卖出(共识+38)"
+    },
+    {
+      "time": "2026-12-10 14:53:52",
+      "side": "BUY",
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1300,
+      "price": 14.39,
+      "amount": 18707.0,
+      "fee": 5.19,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.19
+      },
+      "realized_pnl": null,
+      "note": "AI投委会BUY[通信算力](共识+33)"
     }
   ],
   "equity_history": [
@@ -418,8 +454,8 @@
     },
     {
       "date": "2026-12-10",
-      "nav": 95709.94,
-      "ret_pct": -4.29
+      "nav": 95474.11,
+      "ret_pct": -4.53
     }
   ]
 }
