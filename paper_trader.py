@@ -432,7 +432,7 @@ def scan_strategy_b_signals(top_n=120):
     Scan live A-share market for Strategy B (主线趋势中军3日轮动 · 含中证500择时闸门).
     """
     t0 = time.time()
-    # 1) Check CSI 500 regime gate
+    # 1) Check CSI 500 + ChiNext (399006) + STAR50 (000688) multi-index regime gate
     _, c500_pts = fetch_kline_recent("sh000905", bars=30)
     if not c500_pts:
         raise RuntimeError("无法获取中证500历史日线")
@@ -440,7 +440,29 @@ def scan_strategy_b_signals(top_n=120):
     c500_close = float(c500_c[-1])
     c500_ma20 = float(c500_c[-20:].mean())
     c500_r5 = float((c500_c[-1] / c500_c[-6] - 1.0) * 100.0)
-    market_ok = (c500_close >= c500_ma20) or (c500_r5 > -2.0)
+    csi500_ok = (c500_close >= c500_ma20) or (c500_r5 > -2.0)
+
+    # Check ChiNext & STAR50 vs MA20 to prevent buying growth stocks during tech selloffs
+    growth_weak_list = []
+    for g_sym, g_name in [("sz399006", "创业板指"), ("sh000688", "科创50")]:
+        _, g_pts = fetch_kline_recent(g_sym, bars=30)
+        if g_pts and len(g_pts) >= 20:
+            gc = np.array([p[4] for p in g_pts], dtype=np.float64)
+            if float(gc[-1]) < float(gc[-20:].mean()):
+                growth_weak_list.append(g_name)
+
+    if not csi500_ok:
+        market_ok = False
+        allowed_slots = 0
+        regime_label = "红灯（中证500破位，暂停开新仓）"
+    elif growth_weak_list:
+        market_ok = True
+        allowed_slots = 2
+        regime_label = f"黄灯降仓（{'/'.join(growth_weak_list)}跌破MA20，新开仓限≤2槽）"
+    else:
+        market_ok = True
+        allowed_slots = 5
+        regime_label = "绿灯（全线多头，允许5槽满仓）"
 
     # 2) Scan top liquidity active stocks
     codes = get_candidate_codes()
@@ -505,7 +527,9 @@ def scan_strategy_b_signals(top_n=120):
         "elapsed_s": round(time.time() - t0, 1),
         "regime": {
             "market_ok": market_ok,
-            "label": "绿灯（允许开仓）" if market_ok else "红灯（暂停开新仓，仅防守/止损）",
+            "allowed_slots": allowed_slots,
+            "growth_weak": growth_weak_list,
+            "label": regime_label,
             "csi500_close": round(c500_close, 2),
             "csi500_ma20": round(c500_ma20, 2),
             "csi500_r5_pct": round(c500_r5, 2),
