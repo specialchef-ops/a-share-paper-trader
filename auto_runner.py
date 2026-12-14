@@ -519,8 +519,11 @@ def execute_committee_rebalance(acc, committee, sector_radar=None, max_slots=5, 
         sec = sr.classify_stock_sector(p["name"], p["symbol"])
         sector_counts[sec] = sector_counts.get(sec, 0) + 1
 
-    free_slots = max_slots - len(held_syms)
+    effective_slots = min(max_slots, int((committee.get("regime") or {}).get("allowed_slots", max_slots)))
+    free_slots = effective_slots - len(held_syms)
     target_slot_amt = snap["total_equity"] / max_slots
+    if effective_slots < max_slots:
+        actions.append(f"触发双创同步风控闸门：{committee.get('regime', {}).get('label', '')}，当前持仓上限收紧为 {effective_slots} 槽")
 
     # Build 10-day stop-loss cooldown set from recent trades (prevent immediate whipsaw re-entry)
     cooldown_syms = set()
