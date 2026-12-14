@@ -30,24 +30,25 @@ SECTOR_ETFS = [
 # Heuristic sector classifier for A-share names (used for max-2-per-sector guard)
 SECTOR_PATTERNS = [
     ("半导体", re.compile(r"芯|微|半导体|晶|硅|封测|光刻|北方华创|海光|寒武纪|澜起|韦尔|兆易|卓胜|有研|江化|盛美|华虹|伟测")),
-    ("通信算力", re.compile(r"通信|通讯|光迅|中际|新易盛|烽火|移远|浪潮|曙光|神州|拓维|常山|软通|法本|天源|数据|算力|软件|信息|科技|长城|共进")),
+    ("通信算力", re.compile(r"通信|通讯|光迅|中际|新易盛|烽火|移远|浪潮|曙光|神州|拓维|常山|软通|法本|天源|数据|算力|软件|信息|长城|共进|锐捷")),
     ("基础化工", re.compile(r"化工|化学|氟|盐|红太阳|金牛|凯美特|滨化|万华|新材|氯碱|磷|硫|钛|化纤|农药")),
     ("有色金属", re.compile(r"铜|铝|金|银|锌|铅|锂|钴|镍|钨|钼|锡|紫金|洛阳|矿业|有色|金属")),
     ("稀土永磁", re.compile(r"稀土|磁|永磁|北方稀土|金力")),
     ("证券金融", re.compile(r"证券|券商|东财|同花顺|指南针|财富|资本|期货")),
     ("房地产", re.compile(r"地产|置业|保利|万科|招商蛇口|城建|园区")),
     ("医药生物", re.compile(r"药|医|生物|健康|迈瑞|恒瑞|片仔癀|同仁堂|联影|爱尔")),
-    ("主要消费", re.compile(r"酒|茅台|五粮液|汾酒|伊利|乳|食品|饮料|家电|格力|美的|海尔|家居|零售|服饰|海澜")),
+    ("主要消费", re.compile(r"酒|茅台|五粮液|汾酒|伊利|乳|食品|饮料|家电|格力|美的|海尔|家居|零售|服饰|海澜|石头")),
     ("红利低波", re.compile(r"银行|农商|电力|水电|火电|煤炭|石油|石化|高速|港口|铁路|公路|水务|燃气|红利")),
 ]
 
 
 def classify_stock_sector(name: str, sym: str = "") -> str:
+    clean_name = re.sub(r"\s+", "", name or "")
     for etf_sym, sec_name, _ in SECTOR_ETFS:
         if sym == etf_sym:
             return sec_name
     for sec_name, pat in SECTOR_PATTERNS:
-        if pat.search(name or ""):
+        if pat.search(clean_name):
             return sec_name
     return "其他成长"
 
