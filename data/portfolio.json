@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 25334.11,
+  "cash": 8681.45,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh600809": {
@@ -18,36 +18,6 @@
         }
       ]
     },
-    "sz002396": {
-      "symbol": "sz002396",
-      "code": "002396",
-      "name": "星网锐捷",
-      "shares": 700,
-      "avg_cost": 25.4074,
-      "entry_date": "2026-12-09",
-      "high_price": 25.42,
-      "lots": [
-        {
-          "date": "2026-12-09",
-          "shares": 700
-        }
-      ]
-    },
-    "sz002131": {
-      "symbol": "sz002131",
-      "code": "002131",
-      "name": "利欧股份",
-      "shares": 4000,
-      "avg_cost": 4.6813,
-      "entry_date": "2026-12-09",
-      "high_price": 4.78,
-      "lots": [
-        {
-          "date": "2026-12-09",
-          "shares": 4000
-        }
-      ]
-    },
     "sz000066": {
       "symbol": "sz000066",
       "code": "000066",
@@ -60,6 +30,51 @@
         {
           "date": "2026-12-10",
           "shares": 1300
+        }
+      ]
+    },
+    "sh688169": {
+      "symbol": "sh688169",
+      "code": "688169",
+      "name": "石头科技",
+      "shares": 100,
+      "avg_cost": 170.5917,
+      "entry_date": "2026-12-14",
+      "high_price": 170.54,
+      "lots": [
+        {
+          "date": "2026-12-14",
+          "shares": 100
+        }
+      ]
+    },
+    "sz000858": {
+      "symbol": "sz000858",
+      "code": "000858",
+      "name": "五 粮 液",
+      "shares": 200,
+      "avg_cost": 78.8058,
+      "entry_date": "2026-12-14",
+      "high_price": 78.8,
+      "lots": [
+        {
+          "date": "2026-12-14",
+          "shares": 200
+        }
+      ]
+    },
+    "sh688729": {
+      "symbol": "sh688729",
+      "code": "688729",
+      "name": "屹唐股份",
+      "shares": 600,
+      "avg_cost": 29.0686,
+      "entry_date": "2026-12-14",
+      "high_price": 29.06,
+      "lots": [
+        {
+          "date": "2026-12-14",
+          "shares": 600
         }
       ]
     }
@@ -424,6 +439,96 @@
       },
       "realized_pnl": null,
       "note": "AI投委会BUY[通信算力](共识+33)"
+    },
+    {
+      "time": "2026-12-14 14:53:41",
+      "side": "SELL",
+      "symbol": "sz002131",
+      "code": "002131",
+      "name": "利欧股份",
+      "shares": 4000,
+      "price": 4.23,
+      "amount": 16920.0,
+      "fee": 13.63,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.46,
+        "transfer": 0.17
+      },
+      "realized_pnl": -1818.83,
+      "note": "AI投委会卖出(共识+8)"
+    },
+    {
+      "time": "2026-12-14 14:53:42",
+      "side": "SELL",
+      "symbol": "sz002396",
+      "code": "002396",
+      "name": "星网锐捷",
+      "shares": 700,
+      "price": 23.88,
+      "amount": 16716.0,
+      "fee": 13.53,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.36,
+        "transfer": 0.17
+      },
+      "realized_pnl": -1082.71,
+      "note": "AI投委会卖出(共识+6)"
+    },
+    {
+      "time": "2026-12-14 14:53:45",
+      "side": "BUY",
+      "symbol": "sh688169",
+      "code": "688169",
+      "name": "石头科技",
+      "shares": 100,
+      "price": 170.54,
+      "amount": 17054.0,
+      "fee": 5.17,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.17
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[通信算力](共识+50)"
+    },
+    {
+      "time": "2026-12-14 14:53:46",
+      "side": "BUY",
+      "symbol": "sz000858",
+      "code": "000858",
+      "name": "五 粮 液",
+      "shares": 200,
+      "price": 78.78,
+      "amount": 15756.0,
+      "fee": 5.16,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.16
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+49)"
+    },
+    {
+      "time": "2026-12-14 14:53:48",
+      "side": "BUY",
+      "symbol": "sh688729",
+      "code": "688729",
+      "name": "屹唐股份",
+      "shares": 600,
+      "price": 29.06,
+      "amount": 17436.0,
+      "fee": 5.17,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.17
+      },
+      "realized_pnl": null,
+      "note": "AI投委会BUY[其他成长](共识+32)"
     }
   ],
   "equity_history": [
@@ -464,8 +569,8 @@
     },
     {
       "date": "2026-12-14",
-      "nav": 93978.11,
-      "ret_pct": -6.02
+      "nav": 92392.45,
+      "ret_pct": -7.61
     }
   ]
 }
