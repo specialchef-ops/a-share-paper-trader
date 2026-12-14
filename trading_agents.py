@@ -241,13 +241,14 @@ def _agent_risk(m, holding_info, regime):
 
     if holding_info:
         pnl_pct = holding_info["pnl_pct"]
+        live_px = holding_info.get("price") or m["price"]
         if pnl_pct <= -5.0:
             veto = True
             veto_reason = f"持仓浮亏{pnl_pct:.2f}%已击穿-5%硬止损线，强制清仓"
             score = -90
-        elif pnl_pct >= 5.0 and holding_info.get("trailing_px") and m["close"] <= holding_info["trailing_px"]:
+        elif pnl_pct >= 5.0 and holding_info.get("trailing_px") and live_px <= holding_info["trailing_px"]:
             veto = True
-            veto_reason = f"盈利回撤触及移动止盈线({holding_info['trailing_px']})，锁定利润"
+            veto_reason = f"实时价{live_px:.2f}回撤触及移动止盈线({holding_info['trailing_px']})，锁定利润"
             score = -60
 
     if not veto:
