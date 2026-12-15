@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 8681.45,
+  "cash": 25801.71,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh600809": {
@@ -18,21 +18,6 @@
         }
       ]
     },
-    "sz000066": {
-      "symbol": "sz000066",
-      "code": "000066",
-      "name": "中国长城",
-      "shares": 1300,
-      "avg_cost": 14.394,
-      "entry_date": "2026-12-10",
-      "high_price": 14.39,
-      "lots": [
-        {
-          "date": "2026-12-10",
-          "shares": 1300
-        }
-      ]
-    },
     "sh688169": {
       "symbol": "sh688169",
       "code": "688169",
@@ -40,7 +25,7 @@
       "shares": 100,
       "avg_cost": 170.5917,
       "entry_date": "2026-12-14",
-      "high_price": 170.54,
+      "high_price": 175.26,
       "lots": [
         {
           "date": "2026-12-14",
@@ -70,7 +55,7 @@
       "shares": 600,
       "avg_cost": 29.0686,
       "entry_date": "2026-12-14",
-      "high_price": 29.19,
+      "high_price": 29.31,
       "lots": [
         {
           "date": "2026-12-14",
@@ -529,6 +514,24 @@
       },
       "realized_pnl": null,
       "note": "AI投委会BUY[其他成长](共识+32)"
+    },
+    {
+      "time": "2026-12-15 14:53:44",
+      "side": "SELL",
+      "symbol": "sz000066",
+      "code": "000066",
+      "name": "中国长城",
+      "shares": 1300,
+      "price": 13.18,
+      "amount": 17134.0,
+      "fee": 13.74,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.57,
+        "transfer": 0.17
+      },
+      "realized_pnl": -1591.94,
+      "note": "AI投委会卖出(共识-0)"
     }
   ],
   "equity_history": [
@@ -574,8 +577,8 @@
     },
     {
       "date": "2026-12-15",
-      "nav": 91711.45,
-      "ret_pct": -8.29
+      "nav": 91537.71,
+      "ret_pct": -8.46
     }
   ]
 }
