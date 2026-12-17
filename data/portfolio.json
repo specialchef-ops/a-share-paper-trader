@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 25801.71,
+  "cash": 11102.56,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh600809": {
@@ -60,6 +60,21 @@
         {
           "date": "2026-12-14",
           "shares": 600
+        }
+      ]
+    },
+    "sz002472": {
+      "symbol": "sz002472",
+      "code": "002472",
+      "name": "双环传动",
+      "shares": 300,
+      "avg_cost": 48.9972,
+      "entry_date": "2026-12-17",
+      "high_price": 48.98,
+      "lots": [
+        {
+          "date": "2026-12-17",
+          "shares": 300
         }
       ]
     }
@@ -532,6 +547,24 @@
       },
       "realized_pnl": -1591.94,
       "note": "AI投委会卖出(共识-0)"
+    },
+    {
+      "time": "2026-12-17 14:53:39",
+      "side": "BUY",
+      "symbol": "sz002472",
+      "code": "002472",
+      "name": "双环传动",
+      "shares": 300,
+      "price": 48.98,
+      "amount": 14694.0,
+      "fee": 5.15,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 0.0,
+        "transfer": 0.15
+      },
+      "realized_pnl": null,
+      "note": "AI投委会STRONG_BUY[其他成长](共识+42)"
     }
   ],
   "equity_history": [
@@ -587,8 +620,8 @@
     },
     {
       "date": "2026-12-17",
-      "nav": 90538.71,
-      "ret_pct": -9.46
+      "nav": 90193.56,
+      "ret_pct": -9.81
     }
   ]
 }
