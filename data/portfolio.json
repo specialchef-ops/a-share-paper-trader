@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 11102.56,
+  "cash": 27559.17,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh600809": {
@@ -45,21 +45,6 @@
         {
           "date": "2026-12-14",
           "shares": 200
-        }
-      ]
-    },
-    "sh688729": {
-      "symbol": "sh688729",
-      "code": "688729",
-      "name": "屹唐股份",
-      "shares": 600,
-      "avg_cost": 29.0686,
-      "entry_date": "2026-12-14",
-      "high_price": 29.31,
-      "lots": [
-        {
-          "date": "2026-12-14",
-          "shares": 600
         }
       ]
     },
@@ -565,6 +550,24 @@
       },
       "realized_pnl": null,
       "note": "AI投委会STRONG_BUY[其他成长](共识+42)"
+    },
+    {
+      "time": "2026-12-22 14:53:14",
+      "side": "SELL",
+      "symbol": "sh688729",
+      "code": "688729",
+      "name": "屹唐股份",
+      "shares": 600,
+      "price": 27.45,
+      "amount": 16470.0,
+      "fee": 13.39,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.23,
+        "transfer": 0.16
+      },
+      "realized_pnl": -984.55,
+      "note": "AI投委会卖出(共识+14)"
     }
   ],
   "equity_history": [
@@ -635,8 +638,8 @@
     },
     {
       "date": "2026-12-22",
-      "nav": 90768.56,
-      "ret_pct": -9.23
+      "nav": 90994.17,
+      "ret_pct": -9.01
     }
   ]
 }
