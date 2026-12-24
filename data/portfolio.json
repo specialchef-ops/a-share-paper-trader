@@ -1,6 +1,6 @@
 {
   "initial_capital": 100000.0,
-  "cash": 27559.17,
+  "cash": 43594.99,
   "created_at": "2026-12-03 03:31:24",
   "positions": {
     "sh600809": {
@@ -14,21 +14,6 @@
       "lots": [
         {
           "date": "2026-12-08",
-          "shares": 100
-        }
-      ]
-    },
-    "sh688169": {
-      "symbol": "sh688169",
-      "code": "688169",
-      "name": "石头科技",
-      "shares": 100,
-      "avg_cost": 170.5917,
-      "entry_date": "2026-12-14",
-      "high_price": 175.5,
-      "lots": [
-        {
-          "date": "2026-12-14",
           "shares": 100
         }
       ]
@@ -55,7 +40,7 @@
       "shares": 300,
       "avg_cost": 48.9972,
       "entry_date": "2026-12-17",
-      "high_price": 54.9,
+      "high_price": 56.9,
       "lots": [
         {
           "date": "2026-12-17",
@@ -568,6 +553,24 @@
       },
       "realized_pnl": -984.55,
       "note": "AI投委会卖出(共识+14)"
+    },
+    {
+      "time": "2026-12-24 14:53:21",
+      "side": "SELL",
+      "symbol": "sh688169",
+      "code": "688169",
+      "name": "石头科技",
+      "shares": 100,
+      "price": 160.49,
+      "amount": 16049.0,
+      "fee": 13.18,
+      "fee_detail": {
+        "commission": 5.0,
+        "stamp_duty": 8.02,
+        "transfer": 0.16
+      },
+      "realized_pnl": -1023.35,
+      "note": "AI投委会卖出(共识+0)"
     }
   ],
   "equity_history": [
@@ -648,8 +651,8 @@
     },
     {
       "date": "2026-12-24",
-      "nav": 90734.17,
-      "ret_pct": -9.27
+      "nav": 90887.99,
+      "ret_pct": -9.11
     }
   ]
 }
